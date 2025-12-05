@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Maze Game</title>
+    <style>
+        body {
+            background-color: #111; /* Darker, softer black */
+            color: white;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #message-area {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #f1c40f;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px 25px;
+            border-radius: 10px;
+            z-index: 100;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .game-button {
+            width: 130px;
+            height: 130px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.1s ease-in-out;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            box-shadow: 0 6px 0 #333, 0 8px 10px rgba(0,0,0,0.4);
+            position: relative;
+            top: 0;
+        }
+        
+        .game-button:hover {
+            filter: brightness(1.1);
+        }
+
+        .game-button:active {
+            top: 4px;
+            box-shadow: 0 2px 0 #333, 0 3px 5px rgba(0,0,0,0.4);
+        }
+
+        /* Realistic Button Gradients */
+        #btn1 { background: linear-gradient(to bottom, #ec7063, #e74c3c, #c0392b); }
+        #btn2 { background: linear-gradient(to bottom, #5dade2, #3498db, #2874a6); }
+        #btn3 { background: linear-gradient(to bottom, #58d68d, #2ecc71, #239b56); }
+        
+        .colorless {
+            background: linear-gradient(to bottom, #bdc3c7, #95a5a6, #7f8c8d) !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        }
+        
+        .game-object {
+            font-size: 120px;
+            user-select: none;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+            transition: filter 0.5s ease-in-out;
+        }
+
+        #timer-display {
+            font-size: 2.5rem;
+            color: #e74c3c;
+            font-weight: bold;
+            text-shadow: 0 0 10px #e74c3c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Enhanced Animations */
+        .glow {
+            filter: drop-shadow(0 0 30px #ffeb3b) drop-shadow(0 0 60px #fff59d);
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        .explode {
+            animation: explode-shake 0.6s forwards;
+        }
+        
+        .dead {
+            animation: heart-break 0.8s forwards;
+        }
+
+        .sun-explode {
+            animation: sun-flash 0.5s forwards;
+        }
+        
+        .win-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            color: black;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .win-screen button {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 0 #27ae60;
+            transition: all 0.1s;
+        }
+        .win-screen button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #27ae60;
+        }
+
+        /* Keyframes for new animations */
+        @keyframes pulse-glow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes explode-shake {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            25% { transform: translateX(-10px) scale(1.1); }
+            50% { transform: translateX(10px) scale(1.2); }
+            75% { transform: translateX(-10px) scale(1.3); opacity: 0.5; }
+            100% { transform: translateX(0) scale(2); opacity: 0; }
+        }
+
+        @keyframes heart-break {
+            0% { transform: scale(1) rotate(0deg); filter: grayscale(0%) drop-shadow(0 10px 15px rgba(0,0,0,0.5)); opacity: 1; }
+            50% { transform: scale(0.8) rotate(-15deg); filter: grayscale(50%) drop-shadow(0 5px 10px rgba(0,0,0,0.3)); opacity: 0.7; }
+            100% { transform: scale(0.6) rotate(5deg); filter: grayscale(100%) drop-shadow(0 2px 5px rgba(0,0,0,0.1)); opacity: 0.3; }
+        }
+        
+        @keyframes sun-flash {
+            0% { filter: drop-shadow(0 0 30px #fff) brightness(1); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 60px #fff) brightness(2); transform: scale(1.5); }
+            100% { filter: drop-shadow(0 0 100px #fff) brightness(0); transform: scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="message-area"></div>
+
+    <div id="game-container">
+        <div id="timer-display" class="hidden"></div>
+        
+        <div class="game-object" id="light-bulb">💡</div>
+        <div class="game-object hidden" id="bomb">💣</div>
+        <div class="game-object hidden" id="heart">❤️</div>
+        <div class="game-object hidden" id="sun">☀️</div>
+        
+        <div class="button-container">
+            <button class="game-button" id="btn1" data-action=""></button>
+            <button class="game-button" id="btn2" data-action=""></button>
+            <button class="game-button" id="btn3" data-action=""></button>
+        </div>
+    </div>
+
+    <div id="win-screen" class="win-screen">
+        <div>Congratulations!</div>
+        <div>You Won the Game</div>
+        <button id="play-again-btn">Play Again</button>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const winScreen = document.getElementById('win-screen');
+        const messageArea = document.getElementById('message-area');
+        const timerDisplay = document.getElementById('timer-display');
+        const buttons = document.querySelectorAll('.game-button');
+        
+        const lightBulb = document.getElementById('light-bulb');
+        const bomb = document.getElementById('bomb');
+        const heart = document.getElementById('heart');
+        const sun = document.getElementById('sun');
+        
+        const playAgainBtn = document.getElementById('play-again-btn');
+
+        let currentLevel = 1;
+        let timerInterval = null;
+        let bombTimer = 10;
+
+        // --- GAME LOGIC (No changes here) ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function setupButtons(actions) {
+            const shuffledActions = shuffleArray([...actions]);
+            buttons.forEach((button, index) => {
+                button.dataset.action = shuffledActions[index];
+                button.disabled = false;
+            });
+        }
+
+        function hideAllObjects() {
+            lightBulb.classList.add('hidden');
+            bomb.classList.add('hidden');
+            heart.classList.add('hidden');
+            sun.classList.add('hidden');
+        }
+
+        function resetObjectStyles() {
+            lightBulb.classList.remove('glow');
+            bomb.classList.remove('explode');
+            heart.classList.remove('dead');
+            sun.classList.remove('sun-explode'); // Use new class
+        }
+        
+        function clearTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerDisplay.classList.add('hidden');
+        }
+
+        function gameOver() {
+            messageArea.textContent = 'Game Over! Restarting...';
+            clearTimer();
+            if (!bomb.classList.contains('hidden')) {
+                bomb.classList.add('explode');
+            }
+            setTimeout(() => {
+                resetGame();
+            }, 2000);
+        }
+
+        function winGame() {
+            clearTimer();
+            gameContainer.style.display = 'none';
+            winScreen.style.display = 'flex';
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            initGame();
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            messageArea.textContent = '';
+            gameContainer.style.display = 'flex';
+            winScreen.style.display = 'none';
+            initGame();
+        }
+
+        function initGame() {
+            clearTimer();
+            hideAllObjects();
+            resetObjectStyles();
+            buttons.forEach(btn => {
+                btn.classList.remove('colorless');
+                btn.textContent = '';
+            });
+
+            switch (currentLevel) {
+                case 1:
+                    lightBulb.classList.remove('hidden');
+                    messageArea.textContent = 'Turn on the light by choosing the correct button.';
+                    setupButtons(['win', 'lose', 'tryAgain']);
+                    break;
+                case 2:
+                    bomb.classList.remove('hidden');
+                    messageArea.textContent = 'Defuse the bomb in 10 seconds!';
+                    setupButtons(['win', 'lose', 'tryAgain']);
+                    bombTimer = 10;
+                    timerDisplay.textContent = `Time: ${bombTimer}s`;
+                    timerDisplay.classList.remove('hidden');
+                    timerInterval = setInterval(() => {
+                        bombTimer--;
+                        timerDisplay.textContent = `Time: ${bombTimer}s`;
+                        if (bombTimer <= 0) {
+                            gameOver();
+                        }
+                    }, 1000);
+                    break;
+                case 3:
+                    heart.classList.remove('hidden');
+                    messageArea.textContent = 'Save the heart!';
+                    setupButtons(['win', 'lose', 'tryAgain']);
+                    break;
+                case 4:
+                    sun.classList.remove('hidden');
+                    messageArea.textContent = 'Save the sun!';
+                    setupButtons(['win', 'lose', 'tryAgain']);
+                    break;
+                case 5:
+                    messageArea.textContent = 'Press the GREEN button';
+                    buttons.forEach(btn => btn.classList.add('colorless'));
+                    setupButtons(['win', 'lose', 'lose']);
+                    break;
+                default:
+                    winGame();
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+
+        gameContainer.addEventListener('click', (event) => {
+            if (event.target.classList.contains('game-button')) {
+                const action = event.target.dataset.action;
+                if (!action) return;
+
+                buttons.forEach(btn => btn.disabled = true);
+
+                switch (action) {
+                    case 'win':
+                        if (currentLevel === 1) lightBulb.classList.add('glow');
+                        if (currentLevel === 2) clearTimer();
+                        messageArea.textContent = 'Correct!';
+                        setTimeout(nextLevel, 1500);
+                        break;
+                    case 'lose':
+                        if (currentLevel === 2) clearTimer();
+                        if (currentLevel === 3) heart.classList.add('dead');
+                        if (currentLevel === 4) sun.classList.add('sun-explode'); // Use new class
+                        gameOver();
+                        break;
+                    case 'tryAgain':
+                        messageArea.textContent = 'Try Again!';
+                        setTimeout(() => {
+                            initGame();
+                        }, 1500);
+                        break;
+                }
+            }
+        });
+
+        playAgainBtn.addEventListener('click', resetGame);
+
+        // --- START THE GAME ---
+        initGame();
+
+    </script>
+</body>
+</html>
